@@ -84,34 +84,30 @@ header p {
     text-shadow: 0 0 10px #000;
 }
 
-/* Скролл для контейнера с выбранными фруктами */
 .items-list {
     flex-grow: 1;
     min-height: 100px;
-    max-height: 280px; /* Ограничитель высоты */
-    overflow-y: auto; /* Включает скролл */
+    max-height: 280px;
+    overflow-y: auto;
     margin-bottom: 15px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     padding-right: 5px;
-    /* Для Safari */
-    -webkit-overflow-scrolling: touch;
 }
 
-/* Красивый скроллбар */
-.items-list::-webkit-scrollbar, .select-options::-webkit-scrollbar {
+.items-list::-webkit-scrollbar, .options-list::-webkit-scrollbar {
     width: 8px;
 }
-.items-list::-webkit-scrollbar-track, .select-options::-webkit-scrollbar-track {
+.items-list::-webkit-scrollbar-track, .options-list::-webkit-scrollbar-track {
     background: #1e1e30;
     border-radius: 4px;
 }
-.items-list::-webkit-scrollbar-thumb, .select-options::-webkit-scrollbar-thumb {
+.items-list::-webkit-scrollbar-thumb, .options-list::-webkit-scrollbar-thumb {
     background: #4a4a70;
     border-radius: 4px;
 }
-.items-list::-webkit-scrollbar-thumb:hover, .select-options::-webkit-scrollbar-thumb:hover {
+.items-list::-webkit-scrollbar-thumb:hover, .options-list::-webkit-scrollbar-thumb:hover {
     background: #6a6a90;
 }
 
@@ -156,15 +152,36 @@ header p {
     background: #2d2d50;
     border: 1px solid #4a4a70;
     border-radius: 8px;
-    max-height: 200px; /* Скролл внутри списка */
-    overflow-y: auto;
     z-index: 100;
     display: none;
+    flex-direction: column;
     box-shadow: 0 10px 25px rgba(0,0,0,0.5);
 }
 
 .custom-select.active .select-options {
-    display: block;
+    display: flex;
+}
+
+/* Поиск внутри дропдауна */
+.search-input {
+    margin: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #4a4a70;
+    background: #1e1e30;
+    color: #fff;
+    outline: none;
+    font-size: 0.9rem;
+}
+
+.search-input:focus {
+    border-color: #ffd700;
+}
+
+.options-list {
+    max-height: 180px;
+    overflow-y: auto;
+    padding-bottom: 5px;
 }
 
 .option {
