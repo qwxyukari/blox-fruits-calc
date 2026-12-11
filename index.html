@@ -110,15 +110,19 @@
             { name: "Rocket", beli: 5000, tier: "gray" }
         ];
 
-        // Закрытие дропдаунов при клике вне их или при скролле
+        // Закрытие дропдаунов при клике вне их
         document.addEventListener('click', function(e) {
             if (!e.target.closest('.custom-select')) {
                 document.querySelectorAll('.custom-select').forEach(el => el.classList.remove('active'));
             }
         });
 
-        // Закрываем список при скролле (используем capture=true, чтобы ловить скролл внутри контейнеров)
-        document.addEventListener('scroll', function() {
+        // ИСПРАВЛЕНИЕ: Закрываем при скролле страницы/контейнеров, но НЕ внутри самого списка
+        document.addEventListener('scroll', function(e) {
+            // Если скроллится сам список опций, не закрываем дропдаун
+            if (e.target && e.target.classList && e.target.classList.contains('options-list')) {
+                return;
+            }
             document.querySelectorAll('.custom-select').forEach(el => el.classList.remove('active'));
         }, true);
 
@@ -176,25 +180,22 @@
                 });
 
                 if (!customSelect.classList.contains('active')) {
-                    // Вычисляем позицию для фиксированного окна
                     const rect = trigger.getBoundingClientRect();
                     optionsContainer.style.position = 'fixed';
                     optionsContainer.style.left = `${rect.left}px`;
                     optionsContainer.style.width = `${rect.width}px`;
                     
-                    // Проверяем, влезет ли список вниз, иначе открываем вверх
                     if (rect.bottom + 250 > window.innerHeight) {
                         optionsContainer.style.top = `${rect.top - 255}px`;
                     } else {
                         optionsContainer.style.top = `${rect.bottom + 5}px`;
                     }
 
-                    // Сброс поиска при открытии
                     searchInput.value = '';
                     optionsList.querySelectorAll('.option').forEach(opt => opt.style.display = 'block');
                     
                     customSelect.classList.add('active');
-                    searchInput.focus(); // Автофокус на поиск
+                    searchInput.focus();
                 } else {
                     customSelect.classList.remove('active');
                 }
@@ -232,7 +233,7 @@
             if (yourBeli > 0 || theirBeli > 0) {
                 const maxBeli = Math.max(yourBeli, theirBeli);
                 const minBeli = Math.min(yourBeli, theirBeli);
-                // Округление ВВЕРХ, как в игре (54.23 -> 55)
+                // Округление ВВЕРХ, как в игре
                 valueDiff = Math.ceil(((maxBeli - minBeli) / maxBeli) * 100);
             }
 
