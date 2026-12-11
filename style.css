@@ -84,15 +84,16 @@ header p {
     text-shadow: 0 0 10px #000;
 }
 
+/* Контейнер для выбранных фруктов */
 .items-list {
     flex-grow: 1;
-    min-height: 100px;
-    max-height: 280px;
+    min-height: 185px; /* Высота для 3-4 элементов */
+    max-height: 195px; /* Строгое ограничение: после 4 элемента появится скролл */
     overflow-y: auto;
     margin-bottom: 15px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     padding-right: 5px;
 }
 
@@ -114,9 +115,8 @@ header p {
 
 .item-row {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
-    position: relative; /* Важно для позиционирования дропдауна */
 }
 
 /* --- КАСТОМНЫЙ ДРОПДАУН --- */
@@ -149,19 +149,15 @@ header p {
     box-shadow: 0 0 8px rgba(255, 215, 0, 0.2);
 }
 
+/* Фиксированное окно (позиционируется через JS) */
 .select-options {
-    position: absolute;
-    top: calc(100% + 5px);
-    left: 0;
-    width: 100%;
-    min-width: 200px; /* Чтобы поиск не был слишком узким */
     background: #252540;
-    border: 1px solid #4a4a70;
+    border: 1px solid #ffd700;
     border-radius: 8px;
-    z-index: 1000;
+    z-index: 9999; /* Поверх всего */
     display: none;
     flex-direction: column;
-    box-shadow: 0 15px 30px rgba(0,0,0,0.7);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.8);
     overflow: hidden;
 }
 
@@ -198,7 +194,7 @@ header p {
 }
 
 .options-list {
-    max-height: 180px;
+    max-height: 200px;
     overflow-y: auto;
     padding: 4px 0;
 }
@@ -233,7 +229,8 @@ header p {
     cursor: pointer;
     font-size: 1rem;
     transition: 0.2s;
-    height: 38px; /* Выравнивание по высоте с селектом */
+    height: 38px;
+    flex-shrink: 0; /* Чтобы кнопка не сжималась */
 }
 
 .remove-btn:hover {
