@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blox Fruits Trade Calculator</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css.css">
 </head>
 <body>
     <div class="calculator">
         <header>
             <h1>⚖️ Blox Fruits Trade Calculator</h1>
-            <p>Калькулятор трейдов с проверкой правила 40%</p>
+            <p>Проверка правила 40% (Value Difference)</p>
         </header>
 
         <div class="trade-container">
-            <!-- ВАШ ПРЕДЛОЖЕНИЕ -->
+            <!-- ВАШЕ ПРЕДЛОЖЕНИЕ -->
             <div class="side your-side">
                 <h2>Ваше предложение (You Give)</h2>
                 <div id="your-items" class="items-list"></div>
@@ -35,90 +35,96 @@
         <!-- РЕЗУЛЬТАТЫ -->
         <div class="results-panel">
             <div class="result-row">
-                <span>Ваша стоимость:</span>
+                <span>Ваша стоимость (Beli):</span>
                 <span id="your-value" class="value">$0</span>
             </div>
             <div class="result-row">
-                <span>Их стоимость:</span>
+                <span>Их стоимость (Beli):</span>
                 <span id="their-value" class="value">$0</span>
             </div>
             
             <div class="result-row highlight">
-                <span>Разница в стоимости (Value Difference):</span>
-                <span id="value-diff" class="value">0%</span>
+                <span>Value difference:</span>
+                <span id="value-diff" class="value">0% (Max. 40%)</span>
             </div>
 
             <div class="result-row">
-                <span>Вердикт:</span>
+                <span>Статус трейда:</span>
                 <span id="verdict" class="verdict">-</span>
-            </div>
-
-            <div class="result-row separator">
-                <span>Проверка правила 40% (Beli):</span>
-                <span id="beli-rule" class="verdict">-</span>
             </div>
         </div>
     </div>
 
     <script>
-        // База данных фруктов: Название, Торговая стоимость (Value), Цена в Бели (Beli)
-        // Значения приближены к актуальным мета-данным 2026 года
+        // База данных фруктов: Название, Цена в Бели (Beli), Редкость (для цвета)
         const FRUITS = [
-            { name: "Dragon", value: 140000000, beli: 3500000 },
-            { name: "Kitsune", value: 480000000, beli: 8000000 },
-            { name: "Leopard", value: 55000000, beli: 5000000 },
-            { name: "Yeti", value: 70000000, beli: 5000000 },
-            { name: "Tiger", value: 80000000, beli: 5000000 },
-            { name: "Gas", value: 60000000, beli: 3200000 },
-            { name: "Dough", value: 30000000, beli: 2800000 },
-            { name: "T-Rex", value: 20000000, beli: 2700000 },
-            { name: "Mammoth", value: 10000000, beli: 2700000 },
-            { name: "Spirit", value: 10000000, beli: 3400000 },
-            { name: "Venom", value: 110000000, beli: 3000000 },
-            { name: "Control", value: 90000000, beli: 9000000 },
-            { name: "Buddha", value: 12000000, beli: 1200000 },
-            { name: "Portal", value: 6000000, beli: 3000000 },
-            { name: "Shadow", value: 6000000, beli: 2900000 },
-            { name: "Gravity", value: 10000000, beli: 2500000 },
-            { name: "Blizzard", value: 5000000, beli: 2400000 },
-            { name: "Phoenix", value: 2800000, beli: 1800000 },
-            { name: "Sound", value: 2500000, beli: 1700000 },
-            { name: "Rumble", value: 2100000, beli: 1500000 },
-            { name: "Magma", value: 1500000, beli: 850000 },
-            { name: "Light", value: 1500000, beli: 650000 },
-            { name: "Love", value: 1200000, beli: 1300000 },
-            { name: "Spider", value: 1200000, beli: 1500000 },
-            { name: "Rubber", value: 800000, beli: 750000 },
-            { name: "Barrier", value: 800000, beli: 800000 },
-            { name: "Ice", value: 600000, beli: 350000 },
-            { name: "Sand", value: 500000, beli: 420000 },
-            { name: "Dark", value: 400000, beli: 500000 },
-            { name: "Falcon", value: 300000, beli: 200000 },
-            { name: "Diamond", value: 300000, beli: 1000000 },
-            { name: "Flame", value: 250000, beli: 250000 },
-            { name: "Spike", value: 200000, beli: 170000 },
-            { name: "Spring", value: 100000, beli: 60000 },
-            { name: "Bomb", value: 50000, beli: 5000 },
-            { name: "Chop", value: 30000, beli: 30000 },
-            { name: "Spin", value: 7500, beli: 7500 },
-            { name: "Rocket", value: 5000, beli: 5000 }
+            // Красные (Мифические)
+            { name: "Dragon", beli: 3500000, tier: "red" },
+            { name: "Kitsune", beli: 8000000, tier: "red" },
+            { name: "Leopard", beli: 5000000, tier: "red" },
+            { name: "Yeti", beli: 5000000, tier: "red" },
+            { name: "Tiger", beli: 5000000, tier: "red" },
+            { name: "Gas", beli: 3200000, tier: "red" },
+            { name: "Dough", beli: 2800000, tier: "red" },
+            { name: "T-Rex", beli: 2700000, tier: "red" },
+            { name: "Mammoth", beli: 2700000, tier: "red" },
+            { name: "Spirit", beli: 3400000, tier: "red" },
+            { name: "Venom", beli: 3000000, tier: "red" },
+            { name: "Control", beli: 9000000, tier: "red" },
+            { name: "Shadow", beli: 2900000, tier: "red" },
+            { name: "Gravity", beli: 2500000, tier: "red" },
+            { name: "Magnet", beli: 6000000, tier: "red" },
+            
+            // Розовые (Легендарные)
+            { name: "Blizzard", beli: 2400000, tier: "pink" },
+            { name: "Pain", beli: 2300000, tier: "pink" },
+            { name: "Lightning", beli: 2100000, tier: "pink" },
+            { name: "Portal", beli: 3000000, tier: "pink" },
+            { name: "Phoenix", beli: 1800000, tier: "pink" },
+            { name: "Sound", beli: 1700000, tier: "pink" },
+            { name: "Spider", beli: 1500000, tier: "pink" },
+            { name: "Creation", beli: 1200000, tier: "pink" },
+            { name: "Love", beli: 1300000, tier: "pink" },
+            { name: "Buddha", beli: 1200000, tier: "pink" },
+            { name: "Quake", beli: 1000000, tier: "pink" },
+            
+            // Фиолетовые (Редкие)
+            { name: "Magma", beli: 850000, tier: "purple" },
+            { name: "Ghost", beli: 800000, tier: "purple" },
+            { name: "Rubber", beli: 750000, tier: "purple" },
+            { name: "Light", beli: 650000, tier: "purple" },
+            
+            // Голубые (Необычные)
+            { name: "Diamond", beli: 1000000, tier: "blue" },
+            { name: "Eagle", beli: 550000, tier: "blue" },
+            { name: "Dark", beli: 500000, tier: "blue" },
+            { name: "Sand", beli: 420000, tier: "blue" },
+            { name: "Ice", beli: 350000, tier: "blue" },
+            { name: "Flame", beli: 250000, tier: "blue" },
+            
+            // Серые (Обычные)
+            { name: "Spike", beli: 170000, tier: "gray" },
+            { name: "Smoke", beli: 100000, tier: "gray" },
+            { name: "Bomb", beli: 80000, tier: "gray" },
+            { name: "Spring", beli: 60000, tier: "gray" },
+            { name: "Blade", beli: 50000, tier: "gray" },
+            { name: "Spin", beli: 7500, tier: "gray" },
+            { name: "Rocket", beli: 5000, tier: "gray" }
         ];
 
-        // Хранилище выбранных предметов
-        let yourItems = [];
-        let theirItems = [];
+        // Сортировка по цене от дорогих к дешевым (для удобства в списке)
+        FRUITS.sort((a, b) => b.beli - a.beli);
 
-        // Инициализация выпадающих списков
         function createSelect() {
             let select = document.createElement('select');
             select.innerHTML = '<option value="">-- Выберите фрукт --</option>';
             FRUITS.forEach((fruit, index) => {
-                select.innerHTML += `<option value="${index}">${fruit.name} (Value: $${(fruit.value/1000000).toFixed(1)}M)</option>`;
+                // Убрали отображение цены в скобках, добавили класс для цвета
+                select.innerHTML += `<option value="${index}" class="opt-${fruit.tier}">${fruit.name}</option>`;
             });
             return select;
         }
 
-        // Добавление предмета на выбранную сторону
         function addItem(side) {
             const container = side === 'your' ? document.getElementById('your-items') : document.getElementById('their-items');
             const itemDiv = document.createElement('div');
@@ -129,22 +135,17 @@
             removeBtn.textContent = '❌';
             removeBtn.className = 'remove-btn';
 
-            // Обработка выбора фрукта
             select.addEventListener('change', (e) => {
                 const fruitIndex = e.target.value;
                 if (fruitIndex !== "") {
                     const fruit = FRUITS[fruitIndex];
-                    // Сохраняем данные в объект элемента
-                    itemDiv.dataset.value = fruit.value;
                     itemDiv.dataset.beli = fruit.beli;
                 } else {
-                    itemDiv.dataset.value = 0;
                     itemDiv.dataset.beli = 0;
                 }
                 calculate();
             });
 
-            // Обработка удаления
             removeBtn.addEventListener('click', () => {
                 itemDiv.remove();
                 calculate();
@@ -155,87 +156,52 @@
             container.appendChild(itemDiv);
         }
 
-        // Основная функция расчета
         function calculate() {
-            let yourValue = 0;
             let yourBeli = 0;
-            let theirValue = 0;
             let theirBeli = 0;
 
-            // Суммируем значения для вашей стороны
             document.querySelectorAll('#your-items .item-row').forEach(row => {
-                yourValue += parseFloat(row.dataset.value || 0);
                 yourBeli += parseFloat(row.dataset.beli || 0);
             });
 
-            // Суммируем значения для стороны партнёра
             document.querySelectorAll('#their-items .item-row').forEach(row => {
-                theirValue += parseFloat(row.dataset.value || 0);
                 theirBeli += parseFloat(row.dataset.beli || 0);
             });
 
-            // Обновляем отображение сумм
-            document.getElementById('your-value').textContent = formatMoney(yourValue);
-            document.getElementById('their-value').textContent = formatMoney(theirValue);
+            document.getElementById('your-value').textContent = formatMoney(yourBeli);
+            document.getElementById('their-value').textContent = formatMoney(theirBeli);
 
-            // Вычисляем разницу в стоимости (Value Difference)
-            // Формула: ((TheirValue - YourValue) / YourValue) * 100
-            let diffPercent = 0;
-            if (yourValue > 0) {
-                diffPercent = ((theirValue - yourValue) / yourValue) * 100;
-            } else if (theirValue > 0) {
-                diffPercent = 100; // Если вы ничего не даете, а что-то получаете
+            // Правило 40% (Value Difference) рассчитывается ИСКЛЮЧИТЕЛЬНО от цены в Бели
+            let valueDiff = 0;
+            if (yourBeli > 0 || theirBeli > 0) {
+                const maxBeli = Math.max(yourBeli, theirBeli);
+                const minBeli = Math.min(yourBeli, theirBeli);
+                valueDiff = ((maxBeli - minBeli) / maxBeli) * 100;
             }
 
             const diffElement = document.getElementById('value-diff');
-            diffElement.textContent = `${diffPercent.toFixed(2)}%`;
+            diffElement.textContent = `${valueDiff.toFixed(2)}% (Max. 40%)`;
 
-            // Определение вердикта (W/F/L)
             const verdictElement = document.getElementById('verdict');
-            if (diffPercent >= 15) {
-                verdictElement.textContent = '🔥 Huge Win (Огромная выгода)';
-                verdictElement.className = 'verdict win';
-            } else if (diffPercent >= 5) {
-                verdictElement.textContent = '✅ Small Win (Небольшая выгода)';
-                verdictElement.className = 'verdict win';
-            } else if (diffPercent > -5) {
-                verdictElement.textContent = '⚖️ Fair (Честный обмен)';
-                verdictElement.className = 'verdict fair';
-            } else if (diffPercent > -15) {
-                verdictElement.textContent = '⚠️ Small Loss (Небольшая потеря)';
-                verdictElement.className = 'verdict lose';
-            } else {
-                verdictElement.textContent = '❌ Loss (Убыток)';
-                verdictElement.className = 'verdict lose';
-            }
 
-            // Проверка правила 40% (Beli Rule)
-            const beliRuleElement = document.getElementById('beli-rule');
-            if (yourBeli === 0 || theirBeli === 0) {
-                beliRuleElement.textContent = 'Н/Д (нет цен в бели)';
-                beliRuleElement.className = 'verdict';
+            // Если разница больше 40%, игра не даст совершить трейд
+            if (valueDiff > 40 && (yourBeli > 0 || theirBeli > 0)) {
+                verdictElement.textContent = '🚫 Not ready (Превышен лимит 40%)';
+                verdictElement.className = 'verdict lose';
+                diffElement.style.color = '#f44336'; // Красный текст
+            } else if (valueDiff === 0 && yourBeli === 0 && theirBeli === 0) {
+                verdictElement.textContent = 'Добавьте предметы';
+                verdictElement.className = 'verdict';
+                diffElement.style.color = '#fff';
             } else {
-                // Формула: Abs(YourBeli - TheirBeli) / Max(YourBeli, TheirBeli) <= 0.40
-                const maxBeli = Math.max(yourBeli, theirBeli);
-                const diffBeli = Math.abs(yourBeli - theirBeli);
-                const beliRatio = diffBeli / maxBeli;
-
-                if (beliRatio <= 0.40) {
-                    beliRuleElement.textContent = '✅ Разрешено (в пределах 40%)';
-                    beliRuleElement.className = 'verdict win';
-                } else {
-                    beliRuleElement.textContent = `🚫 Заблокировано игрой (${(beliRatio * 100).toFixed(1)}% > 40%)`;
-                    beliRuleElement.className = 'verdict lose';
-                }
+                verdictElement.textContent = '✅ Ready (Готов к обмену)';
+                verdictElement.className = 'verdict win';
+                diffElement.style.color = '#4caf50'; // Зеленый текст
             }
         }
 
-        // Вспомогательная функция форматирования денег
         function formatMoney(amount) {
-            if (amount >= 1000000000) return `$${(amount / 1000000000).toFixed(2)}B`;
-            if (amount >= 1000000) return `$${(amount / 1000000).toFixed(2)}M`;
-            if (amount >= 1000) return `$${(amount / 1000).toFixed(1)}K`;
-            return `$${amount}`;
+            return `$${amount.toLocaleString('en-US')}`;
         }
     </script>
 </body>
