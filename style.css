@@ -84,32 +84,34 @@ header p {
     text-shadow: 0 0 10px #000;
 }
 
-/* Окно с выбором фруктов (скролл после 5 штук) */
+/* Скролл для контейнера с выбранными фруктами */
 .items-list {
     flex-grow: 1;
-    min-height: 200px;
-    max-height: 250px; /* Фиксированная высота, чтобы появился скролл */
-    overflow-y: auto; /* Включает вертикальный скролл */
+    min-height: 100px;
+    max-height: 280px; /* Ограничитель высоты */
+    overflow-y: auto; /* Включает скролл */
     margin-bottom: 15px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     padding-right: 5px;
+    /* Для Safari */
+    -webkit-overflow-scrolling: touch;
 }
 
-/* Кастомный скроллбар для красоты */
-.items-list::-webkit-scrollbar {
+/* Красивый скроллбар */
+.items-list::-webkit-scrollbar, .select-options::-webkit-scrollbar {
     width: 8px;
 }
-.items-list::-webkit-scrollbar-track {
+.items-list::-webkit-scrollbar-track, .select-options::-webkit-scrollbar-track {
     background: #1e1e30;
     border-radius: 4px;
 }
-.items-list::-webkit-scrollbar-thumb {
+.items-list::-webkit-scrollbar-thumb, .select-options::-webkit-scrollbar-thumb {
     background: #4a4a70;
     border-radius: 4px;
 }
-.items-list::-webkit-scrollbar-thumb:hover {
+.items-list::-webkit-scrollbar-thumb:hover, .select-options::-webkit-scrollbar-thumb:hover {
     background: #6a6a90;
 }
 
@@ -119,29 +121,69 @@ header p {
     align-items: center;
 }
 
-.item-row select {
+/* --- КАСТОМНЫЙ ДРОПДАУН --- */
+.custom-select {
+    position: relative;
     flex-grow: 1;
+    user-select: none;
+}
+
+.select-trigger {
     padding: 10px;
     border-radius: 8px;
     border: 1px solid #4a4a70;
     background: #2d2d50;
     color: #fff;
     font-size: 0.95rem;
-    outline: none;
     cursor: pointer;
-    appearance: none; /* Убирает стандартную стрелку в некоторых браузерах */
+    transition: 0.2s;
 }
 
-.item-row select:focus {
+.select-trigger:hover {
     border-color: #ffd700;
 }
 
-/* Стили для опций (цвета фруктов) */
-option.opt-red { color: #ff4d4d !important; font-weight: bold; }
-option.opt-pink { color: #ff66b2 !important; font-weight: bold; }
-option.opt-purple { color: #b366ff !important; font-weight: bold; }
-option.opt-blue { color: #4d94ff !important; font-weight: bold; }
-option.opt-gray { color: #cccccc !important; }
+.custom-select.active .select-trigger {
+    border-color: #ffd700;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.2);
+}
+
+.select-options {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    background: #2d2d50;
+    border: 1px solid #4a4a70;
+    border-radius: 8px;
+    max-height: 200px; /* Скролл внутри списка */
+    overflow-y: auto;
+    z-index: 100;
+    display: none;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+.custom-select.active .select-options {
+    display: block;
+}
+
+.option {
+    padding: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.15s;
+}
+
+.option:hover {
+    background: #3a3a60;
+}
+
+/* --- ЦВЕТА ФРУКТОВ --- */
+.opt-red, .text-red { color: #ff4d4d !important; font-weight: bold; }
+.opt-pink, .text-pink { color: #ff77ff !important; font-weight: bold; }
+.opt-purple, .text-purple { color: #b366ff !important; font-weight: bold; }
+.opt-blue, .text-blue { color: #55aaff !important; font-weight: bold; }
+.opt-gray, .text-gray { color: #aaaaaa !important; }
 
 .remove-btn {
     background: #d32f2f;
