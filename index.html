@@ -55,10 +55,11 @@
     </div>
 
     <script>
-        // База данных (сортировка по цене от дорогих к дешевым)
+        // База данных в строгом порядке: сначала Красные, потом Розовые, Фиолетовые, Голубые, Серые
         const FRUITS = [
-            { name: "Kitsune", beli: 8000000, tier: "red" },
+            // --- RED (Мифические) ---
             { name: "Control", beli: 9000000, tier: "red" },
+            { name: "Kitsune", beli: 8000000, tier: "red" },
             { name: "Magnet", beli: 6000000, tier: "red" },
             { name: "Leopard", beli: 5000000, tier: "red" },
             { name: "Yeti", beli: 5000000, tier: "red" },
@@ -72,7 +73,8 @@
             { name: "T-Rex", beli: 2700000, tier: "red" },
             { name: "Mammoth", beli: 2700000, tier: "red" },
             { name: "Gravity", beli: 2500000, tier: "red" },
-            
+
+            // --- PINK (Легендарные) ---
             { name: "Portal", beli: 3000000, tier: "pink" },
             { name: "Blizzard", beli: 2400000, tier: "pink" },
             { name: "Pain", beli: 2300000, tier: "pink" },
@@ -84,19 +86,22 @@
             { name: "Creation", beli: 1200000, tier: "pink" },
             { name: "Buddha", beli: 1200000, tier: "pink" },
             { name: "Quake", beli: 1000000, tier: "pink" },
-            
+
+            // --- PURPLE (Редкие) ---
             { name: "Magma", beli: 850000, tier: "purple" },
             { name: "Ghost", beli: 800000, tier: "purple" },
             { name: "Rubber", beli: 750000, tier: "purple" },
             { name: "Light", beli: 650000, tier: "purple" },
-            
+
+            // --- BLUE (Необычные) ---
             { name: "Diamond", beli: 1000000, tier: "blue" },
             { name: "Eagle", beli: 550000, tier: "blue" },
             { name: "Dark", beli: 500000, tier: "blue" },
             { name: "Sand", beli: 420000, tier: "blue" },
             { name: "Ice", beli: 350000, tier: "blue" },
             { name: "Flame", beli: 250000, tier: "blue" },
-            
+
+            // --- GRAY (Обычные) ---
             { name: "Spike", beli: 170000, tier: "gray" },
             { name: "Smoke", beli: 100000, tier: "gray" },
             { name: "Bomb", beli: 80000, tier: "gray" },
@@ -106,7 +111,6 @@
             { name: "Rocket", beli: 5000, tier: "gray" }
         ];
 
-        // Закрыть все открытые дропдауны при клике вне их
         document.addEventListener('click', function(e) {
             if (!e.target.closest('.custom-select')) {
                 document.querySelectorAll('.custom-select').forEach(el => el.classList.remove('active'));
@@ -118,16 +122,19 @@
             const itemDiv = document.createElement('div');
             itemDiv.className = 'item-row';
 
-            // Создаем кастомный селект
             const customSelect = document.createElement('div');
             customSelect.className = 'custom-select';
             customSelect.innerHTML = `
                 <div class="select-trigger">-- Выберите фрукт --</div>
-                <div class="select-options"></div>
+                <div class="select-options">
+                    <input type="text" class="search-input" placeholder="Поиск фрукта...">
+                    <div class="options-list"></div>
+                </div>
             `;
 
-            const optionsContainer = customSelect.querySelector('.select-options');
+            const optionsList = customSelect.querySelector('.options-list');
             const trigger = customSelect.querySelector('.select-trigger');
+            const searchInput = customSelect.querySelector('.search-input');
 
             // Заполняем опции
             FRUITS.forEach((fruit) => {
@@ -137,13 +144,29 @@
                 
                 opt.addEventListener('click', () => {
                     trigger.textContent = fruit.name;
-                    trigger.className = `select-trigger text-${fruit.tier}`; // Красим выбранный текст
+                    trigger.className = `select-trigger text-${fruit.tier}`;
                     itemDiv.dataset.beli = fruit.beli;
                     customSelect.classList.remove('active');
                     calculate();
                 });
-                optionsContainer.appendChild(opt);
+                optionsList.appendChild(opt);
             });
+
+            // Обработка поиска
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                const options = optionsList.querySelectorAll('.option');
+                options.forEach(opt => {
+                    if (opt.textContent.toLowerCase().includes(query)) {
+                        opt.style.display = 'block';
+                    } else {
+                        opt.style.display = 'none';
+                    }
+                });
+            });
+
+            // Остановка клика внутри поиска, чтобы окно не закрывалось
+            searchInput.addEventListener('click', (e) => e.stopPropagation());
 
             // Открытие/закрытие списка
             trigger.addEventListener('click', (e) => {
@@ -151,6 +174,13 @@
                 document.querySelectorAll('.custom-select').forEach(el => {
                     if (el !== customSelect) el.classList.remove('active');
                 });
+                
+                // Сброс поиска при открытии
+                if (!customSelect.classList.contains('active')) {
+                    searchInput.value = '';
+                    optionsList.querySelectorAll('.option').forEach(opt => opt.style.display = 'block');
+                }
+                
                 customSelect.classList.toggle('active');
             });
 
@@ -186,11 +216,12 @@
             if (yourBeli > 0 || theirBeli > 0) {
                 const maxBeli = Math.max(yourBeli, theirBeli);
                 const minBeli = Math.min(yourBeli, theirBeli);
-                // Используем Math.ceil, чтобы округлять вверх как в игре (54.23 -> 55)
+                // Округляем ВВЕРХ (Math.ceil), как это делает игра. Убираем десятичные дроби.
                 valueDiff = Math.ceil(((maxBeli - minBeli) / maxBeli) * 100);
             }
 
             const diffElement = document.getElementById('value-diff');
+            // Выводим просто число без .toFixed()
             diffElement.textContent = `${valueDiff}% (Max. 40%)`;
 
             const verdictElement = document.getElementById('verdict');
