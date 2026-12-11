@@ -21,7 +21,6 @@
                 <button onclick="addItem('your')" class="add-btn">➕ Добавить предмет</button>
             </div>
 
-            <!-- VS -->
             <div class="vs-divider">VS</div>
 
             <!-- ПРЕДЛОЖЕНИЕ ПАРТНЁРА -->
@@ -56,45 +55,41 @@
     </div>
 
     <script>
-        // База данных фруктов: Название, Цена в Бели (Beli), Редкость (для цвета)
+        // База данных (сортировка по цене от дорогих к дешевым)
         const FRUITS = [
-            // Красные (Мифические)
-            { name: "Dragon", beli: 3500000, tier: "red" },
             { name: "Kitsune", beli: 8000000, tier: "red" },
+            { name: "Control", beli: 9000000, tier: "red" },
+            { name: "Magnet", beli: 6000000, tier: "red" },
             { name: "Leopard", beli: 5000000, tier: "red" },
             { name: "Yeti", beli: 5000000, tier: "red" },
             { name: "Tiger", beli: 5000000, tier: "red" },
+            { name: "Dragon", beli: 3500000, tier: "red" },
+            { name: "Spirit", beli: 3400000, tier: "red" },
             { name: "Gas", beli: 3200000, tier: "red" },
+            { name: "Venom", beli: 3000000, tier: "red" },
+            { name: "Shadow", beli: 2900000, tier: "red" },
             { name: "Dough", beli: 2800000, tier: "red" },
             { name: "T-Rex", beli: 2700000, tier: "red" },
             { name: "Mammoth", beli: 2700000, tier: "red" },
-            { name: "Spirit", beli: 3400000, tier: "red" },
-            { name: "Venom", beli: 3000000, tier: "red" },
-            { name: "Control", beli: 9000000, tier: "red" },
-            { name: "Shadow", beli: 2900000, tier: "red" },
             { name: "Gravity", beli: 2500000, tier: "red" },
-            { name: "Magnet", beli: 6000000, tier: "red" },
             
-            // Розовые (Легендарные)
+            { name: "Portal", beli: 3000000, tier: "pink" },
             { name: "Blizzard", beli: 2400000, tier: "pink" },
             { name: "Pain", beli: 2300000, tier: "pink" },
             { name: "Lightning", beli: 2100000, tier: "pink" },
-            { name: "Portal", beli: 3000000, tier: "pink" },
             { name: "Phoenix", beli: 1800000, tier: "pink" },
             { name: "Sound", beli: 1700000, tier: "pink" },
             { name: "Spider", beli: 1500000, tier: "pink" },
-            { name: "Creation", beli: 1200000, tier: "pink" },
             { name: "Love", beli: 1300000, tier: "pink" },
+            { name: "Creation", beli: 1200000, tier: "pink" },
             { name: "Buddha", beli: 1200000, tier: "pink" },
             { name: "Quake", beli: 1000000, tier: "pink" },
             
-            // Фиолетовые (Редкие)
             { name: "Magma", beli: 850000, tier: "purple" },
             { name: "Ghost", beli: 800000, tier: "purple" },
             { name: "Rubber", beli: 750000, tier: "purple" },
             { name: "Light", beli: 650000, tier: "purple" },
             
-            // Голубые (Необычные)
             { name: "Diamond", beli: 1000000, tier: "blue" },
             { name: "Eagle", beli: 550000, tier: "blue" },
             { name: "Dark", beli: 500000, tier: "blue" },
@@ -102,7 +97,6 @@
             { name: "Ice", beli: 350000, tier: "blue" },
             { name: "Flame", beli: 250000, tier: "blue" },
             
-            // Серые (Обычные)
             { name: "Spike", beli: 170000, tier: "gray" },
             { name: "Smoke", beli: 100000, tier: "gray" },
             { name: "Bomb", beli: 80000, tier: "gray" },
@@ -112,46 +106,63 @@
             { name: "Rocket", beli: 5000, tier: "gray" }
         ];
 
-        // Сортировка по цене от дорогих к дешевым (для удобства в списке)
-        FRUITS.sort((a, b) => b.beli - a.beli);
-
-        function createSelect() {
-            let select = document.createElement('select');
-            select.innerHTML = '<option value="">-- Выберите фрукт --</option>';
-            FRUITS.forEach((fruit, index) => {
-                // Убрали отображение цены в скобках, добавили класс для цвета
-                select.innerHTML += `<option value="${index}" class="opt-${fruit.tier}">${fruit.name}</option>`;
-            });
-            return select;
-        }
+        // Закрыть все открытые дропдауны при клике вне их
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.custom-select')) {
+                document.querySelectorAll('.custom-select').forEach(el => el.classList.remove('active'));
+            }
+        });
 
         function addItem(side) {
             const container = side === 'your' ? document.getElementById('your-items') : document.getElementById('their-items');
             const itemDiv = document.createElement('div');
             itemDiv.className = 'item-row';
 
-            const select = createSelect();
+            // Создаем кастомный селект
+            const customSelect = document.createElement('div');
+            customSelect.className = 'custom-select';
+            customSelect.innerHTML = `
+                <div class="select-trigger">-- Выберите фрукт --</div>
+                <div class="select-options"></div>
+            `;
+
+            const optionsContainer = customSelect.querySelector('.select-options');
+            const trigger = customSelect.querySelector('.select-trigger');
+
+            // Заполняем опции
+            FRUITS.forEach((fruit) => {
+                const opt = document.createElement('div');
+                opt.className = `option opt-${fruit.tier}`;
+                opt.textContent = fruit.name;
+                
+                opt.addEventListener('click', () => {
+                    trigger.textContent = fruit.name;
+                    trigger.className = `select-trigger text-${fruit.tier}`; // Красим выбранный текст
+                    itemDiv.dataset.beli = fruit.beli;
+                    customSelect.classList.remove('active');
+                    calculate();
+                });
+                optionsContainer.appendChild(opt);
+            });
+
+            // Открытие/закрытие списка
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.custom-select').forEach(el => {
+                    if (el !== customSelect) el.classList.remove('active');
+                });
+                customSelect.classList.toggle('active');
+            });
+
             const removeBtn = document.createElement('button');
             removeBtn.textContent = '❌';
             removeBtn.className = 'remove-btn';
-
-            select.addEventListener('change', (e) => {
-                const fruitIndex = e.target.value;
-                if (fruitIndex !== "") {
-                    const fruit = FRUITS[fruitIndex];
-                    itemDiv.dataset.beli = fruit.beli;
-                } else {
-                    itemDiv.dataset.beli = 0;
-                }
-                calculate();
-            });
-
             removeBtn.addEventListener('click', () => {
                 itemDiv.remove();
                 calculate();
             });
 
-            itemDiv.appendChild(select);
+            itemDiv.appendChild(customSelect);
             itemDiv.appendChild(removeBtn);
             container.appendChild(itemDiv);
         }
@@ -171,24 +182,23 @@
             document.getElementById('your-value').textContent = formatMoney(yourBeli);
             document.getElementById('their-value').textContent = formatMoney(theirBeli);
 
-            // Правило 40% (Value Difference) рассчитывается ИСКЛЮЧИТЕЛЬНО от цены в Бели
             let valueDiff = 0;
             if (yourBeli > 0 || theirBeli > 0) {
                 const maxBeli = Math.max(yourBeli, theirBeli);
                 const minBeli = Math.min(yourBeli, theirBeli);
-                valueDiff = ((maxBeli - minBeli) / maxBeli) * 100;
+                // Используем Math.ceil, чтобы округлять вверх как в игре (54.23 -> 55)
+                valueDiff = Math.ceil(((maxBeli - minBeli) / maxBeli) * 100);
             }
 
             const diffElement = document.getElementById('value-diff');
-            diffElement.textContent = `${valueDiff.toFixed(2)}% (Max. 40%)`;
+            diffElement.textContent = `${valueDiff}% (Max. 40%)`;
 
             const verdictElement = document.getElementById('verdict');
 
-            // Если разница больше 40%, игра не даст совершить трейд
             if (valueDiff > 40 && (yourBeli > 0 || theirBeli > 0)) {
                 verdictElement.textContent = '🚫 Not ready (Превышен лимит 40%)';
                 verdictElement.className = 'verdict lose';
-                diffElement.style.color = '#f44336'; // Красный текст
+                diffElement.style.color = '#f44336';
             } else if (valueDiff === 0 && yourBeli === 0 && theirBeli === 0) {
                 verdictElement.textContent = 'Добавьте предметы';
                 verdictElement.className = 'verdict';
@@ -196,7 +206,7 @@
             } else {
                 verdictElement.textContent = '✅ Ready (Готов к обмену)';
                 verdictElement.className = 'verdict win';
-                diffElement.style.color = '#4caf50'; // Зеленый текст
+                diffElement.style.color = '#4caf50';
             }
         }
 
