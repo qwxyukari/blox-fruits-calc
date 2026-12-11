@@ -84,13 +84,33 @@ header p {
     text-shadow: 0 0 10px #000;
 }
 
+/* Окно с выбором фруктов (скролл после 5 штук) */
 .items-list {
     flex-grow: 1;
-    min-height: 100px;
+    min-height: 200px;
+    max-height: 250px; /* Фиксированная высота, чтобы появился скролл */
+    overflow-y: auto; /* Включает вертикальный скролл */
     margin-bottom: 15px;
     display: flex;
     flex-direction: column;
     gap: 10px;
+    padding-right: 5px;
+}
+
+/* Кастомный скроллбар для красоты */
+.items-list::-webkit-scrollbar {
+    width: 8px;
+}
+.items-list::-webkit-scrollbar-track {
+    background: #1e1e30;
+    border-radius: 4px;
+}
+.items-list::-webkit-scrollbar-thumb {
+    background: #4a4a70;
+    border-radius: 4px;
+}
+.items-list::-webkit-scrollbar-thumb:hover {
+    background: #6a6a90;
 }
 
 .item-row {
@@ -109,11 +129,19 @@ header p {
     font-size: 0.95rem;
     outline: none;
     cursor: pointer;
+    appearance: none; /* Убирает стандартную стрелку в некоторых браузерах */
 }
 
 .item-row select:focus {
     border-color: #ffd700;
 }
+
+/* Стили для опций (цвета фруктов) */
+option.opt-red { color: #ff4d4d !important; font-weight: bold; }
+option.opt-pink { color: #ff66b2 !important; font-weight: bold; }
+option.opt-purple { color: #b366ff !important; font-weight: bold; }
+option.opt-blue { color: #4d94ff !important; font-weight: bold; }
+option.opt-gray { color: #cccccc !important; }
 
 .remove-btn {
     background: #d32f2f;
@@ -172,12 +200,7 @@ header p {
     color: #ffd700;
     border-bottom: 2px solid #ffd700;
     padding-bottom: 15px;
-}
-
-.result-row.separator {
-    margin-top: 15px;
-    padding-top: 15px;
-    border-top: 1px solid #3a3a60;
+    transition: color 0.3s;
 }
 
 .value {
@@ -192,7 +215,6 @@ header p {
 }
 
 .verdict.win { color: #4caf50; }
-.verdict.fair { color: #ffc107; }
 .verdict.lose { color: #f44336; }
 
 @media (max-width: 768px) {
