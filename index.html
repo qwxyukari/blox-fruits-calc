@@ -55,7 +55,7 @@
     </div>
 
     <script>
-        // База данных в строгом порядке: сначала Красные, потом Розовые, Фиолетовые, Голубые, Серые
+        // Строгая сортировка: сначала по редкости, внутри редкости - по цене
         const FRUITS = [
             // --- RED (Мифические) ---
             { name: "Control", beli: 9000000, tier: "red" },
@@ -124,10 +124,14 @@
 
             const customSelect = document.createElement('div');
             customSelect.className = 'custom-select';
+            
+            // Новая структура дропдауна
             customSelect.innerHTML = `
                 <div class="select-trigger">-- Выберите фрукт --</div>
                 <div class="select-options">
-                    <input type="text" class="search-input" placeholder="Поиск фрукта...">
+                    <div class="search-container">
+                        <input type="text" class="search-input" placeholder="Поиск...">
+                    </div>
                     <div class="options-list"></div>
                 </div>
             `;
@@ -136,7 +140,6 @@
             const trigger = customSelect.querySelector('.select-trigger');
             const searchInput = customSelect.querySelector('.search-input');
 
-            // Заполняем опции
             FRUITS.forEach((fruit) => {
                 const opt = document.createElement('div');
                 opt.className = `option opt-${fruit.tier}`;
@@ -152,30 +155,22 @@
                 optionsList.appendChild(opt);
             });
 
-            // Обработка поиска
             searchInput.addEventListener('input', (e) => {
                 const query = e.target.value.toLowerCase();
-                const options = optionsList.querySelectorAll('.option');
-                options.forEach(opt => {
-                    if (opt.textContent.toLowerCase().includes(query)) {
-                        opt.style.display = 'block';
-                    } else {
-                        opt.style.display = 'none';
-                    }
+                optionsList.querySelectorAll('.option').forEach(opt => {
+                    opt.style.display = opt.textContent.toLowerCase().includes(query) ? 'block' : 'none';
                 });
             });
 
-            // Остановка клика внутри поиска, чтобы окно не закрывалось
+            // Защита от закрытия при клике на поиск
             searchInput.addEventListener('click', (e) => e.stopPropagation());
 
-            // Открытие/закрытие списка
             trigger.addEventListener('click', (e) => {
                 e.stopPropagation();
                 document.querySelectorAll('.custom-select').forEach(el => {
                     if (el !== customSelect) el.classList.remove('active');
                 });
                 
-                // Сброс поиска при открытии
                 if (!customSelect.classList.contains('active')) {
                     searchInput.value = '';
                     optionsList.querySelectorAll('.option').forEach(opt => opt.style.display = 'block');
@@ -216,12 +211,12 @@
             if (yourBeli > 0 || theirBeli > 0) {
                 const maxBeli = Math.max(yourBeli, theirBeli);
                 const minBeli = Math.min(yourBeli, theirBeli);
-                // Округляем ВВЕРХ (Math.ceil), как это делает игра. Убираем десятичные дроби.
+                
+                // Округление ВВЕРХ (как в игре)
                 valueDiff = Math.ceil(((maxBeli - minBeli) / maxBeli) * 100);
             }
 
             const diffElement = document.getElementById('value-diff');
-            // Выводим просто число без .toFixed()
             diffElement.textContent = `${valueDiff}% (Max. 40%)`;
 
             const verdictElement = document.getElementById('verdict');
