@@ -55,7 +55,6 @@
     </div>
 
     <script>
-        // Строгая сортировка: сначала по редкости, внутри редкости - по цене
         const FRUITS = [
             // --- RED (Мифические) ---
             { name: "Control", beli: 9000000, tier: "red" },
@@ -111,11 +110,17 @@
             { name: "Rocket", beli: 5000, tier: "gray" }
         ];
 
+        // Закрытие дропдаунов при клике вне их или при скролле
         document.addEventListener('click', function(e) {
             if (!e.target.closest('.custom-select')) {
                 document.querySelectorAll('.custom-select').forEach(el => el.classList.remove('active'));
             }
         });
+
+        // Закрываем список при скролле (используем capture=true, чтобы ловить скролл внутри контейнеров)
+        document.addEventListener('scroll', function() {
+            document.querySelectorAll('.custom-select').forEach(el => el.classList.remove('active'));
+        }, true);
 
         function addItem(side) {
             const container = side === 'your' ? document.getElementById('your-items') : document.getElementById('their-items');
@@ -125,7 +130,6 @@
             const customSelect = document.createElement('div');
             customSelect.className = 'custom-select';
             
-            // Новая структура дропдауна
             customSelect.innerHTML = `
                 <div class="select-trigger">-- Выберите фрукт --</div>
                 <div class="select-options">
@@ -136,6 +140,7 @@
                 </div>
             `;
 
+            const optionsContainer = customSelect.querySelector('.select-options');
             const optionsList = customSelect.querySelector('.options-list');
             const trigger = customSelect.querySelector('.select-trigger');
             const searchInput = customSelect.querySelector('.search-input');
@@ -162,7 +167,6 @@
                 });
             });
 
-            // Защита от закрытия при клике на поиск
             searchInput.addEventListener('click', (e) => e.stopPropagation());
 
             trigger.addEventListener('click', (e) => {
@@ -170,13 +174,30 @@
                 document.querySelectorAll('.custom-select').forEach(el => {
                     if (el !== customSelect) el.classList.remove('active');
                 });
-                
+
                 if (!customSelect.classList.contains('active')) {
+                    // Вычисляем позицию для фиксированного окна
+                    const rect = trigger.getBoundingClientRect();
+                    optionsContainer.style.position = 'fixed';
+                    optionsContainer.style.left = `${rect.left}px`;
+                    optionsContainer.style.width = `${rect.width}px`;
+                    
+                    // Проверяем, влезет ли список вниз, иначе открываем вверх
+                    if (rect.bottom + 250 > window.innerHeight) {
+                        optionsContainer.style.top = `${rect.top - 255}px`;
+                    } else {
+                        optionsContainer.style.top = `${rect.bottom + 5}px`;
+                    }
+
+                    // Сброс поиска при открытии
                     searchInput.value = '';
                     optionsList.querySelectorAll('.option').forEach(opt => opt.style.display = 'block');
+                    
+                    customSelect.classList.add('active');
+                    searchInput.focus(); // Автофокус на поиск
+                } else {
+                    customSelect.classList.remove('active');
                 }
-                
-                customSelect.classList.toggle('active');
             });
 
             const removeBtn = document.createElement('button');
@@ -211,8 +232,7 @@
             if (yourBeli > 0 || theirBeli > 0) {
                 const maxBeli = Math.max(yourBeli, theirBeli);
                 const minBeli = Math.min(yourBeli, theirBeli);
-                
-                // Округление ВВЕРХ (как в игре)
+                // Округление ВВЕРХ, как в игре (54.23 -> 55)
                 valueDiff = Math.ceil(((maxBeli - minBeli) / maxBeli) * 100);
             }
 
