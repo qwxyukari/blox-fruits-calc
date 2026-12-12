@@ -56,8 +56,7 @@
 
     <script>
         const FRUITS = [
-            // --- RED (Мифические) ---
-            { name: "Dragon", beli: 3500000, tier: "red" },
+            { name: "Dragon", beli: 15000000, tier: "red" },
             { name: "Control", beli: 9000000, tier: "red" },
             { name: "Kitsune", beli: 8000000, tier: "red" },
             { name: "Magnet", beli: 6000000, tier: "red" },
@@ -72,7 +71,6 @@
             { name: "T-Rex", beli: 2700000, tier: "red" },
             { name: "Gravity", beli: 2500000, tier: "red" },
 
-            // --- PINK (Легендарные) ---
             { name: "Blizzard", beli: 2400000, tier: "pink" },
             { name: "Pain", beli: 2300000, tier: "pink" },
             { name: "Lightning", beli: 2100000, tier: "pink" },
@@ -85,13 +83,11 @@
             { name: "Buddha", beli: 1200000, tier: "pink" },
             { name: "Quake", beli: 1000000, tier: "pink" },
 
-            // --- PURPLE (Редкие) ---
             { name: "Magma", beli: 960000, tier: "purple" },
             { name: "Ghost", beli: 940000, tier: "purple" },
             { name: "Rubber", beli: 750000, tier: "purple" },
             { name: "Light", beli: 650000, tier: "purple" },
 
-            // --- BLUE (Необычные) ---
             { name: "Diamond", beli: 600000, tier: "blue" },
             { name: "Eagle", beli: 550000, tier: "blue" },
             { name: "Dark", beli: 500000, tier: "blue" },
@@ -99,7 +95,6 @@
             { name: "Ice", beli: 350000, tier: "blue" },
             { name: "Flame", beli: 250000, tier: "blue" },
 
-            // --- GRAY (Обычные) ---
             { name: "Spike", beli: 180000, tier: "gray" },
             { name: "Smoke", beli: 100000, tier: "gray" },
             { name: "Bomb", beli: 80000, tier: "gray" },
@@ -109,16 +104,13 @@
             { name: "Rocket", beli: 5000, tier: "gray" }
         ];
 
-        // Закрытие дропдаунов при клике вне их
         document.addEventListener('click', function(e) {
             if (!e.target.closest('.custom-select')) {
                 document.querySelectorAll('.custom-select').forEach(el => el.classList.remove('active'));
             }
         });
 
-        // ИСПРАВЛЕНИЕ: Закрываем при скролле страницы/контейнеров, но НЕ внутри самого списка
         document.addEventListener('scroll', function(e) {
-            // Если скроллится сам список опций, не закрываем дропдаун
             if (e.target && e.target.classList && e.target.classList.contains('options-list')) {
                 return;
             }
@@ -232,7 +224,6 @@
             if (yourBeli > 0 || theirBeli > 0) {
                 const maxBeli = Math.max(yourBeli, theirBeli);
                 const minBeli = Math.min(yourBeli, theirBeli);
-                // Округление ВВЕРХ, как в игре
                 valueDiff = Math.ceil(((maxBeli - minBeli) / maxBeli) * 100);
             }
 
